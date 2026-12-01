@@ -268,6 +268,12 @@ button{cursor:pointer}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.thead{grid-template-columns:minmax(0,1fr)}.dial{grid-row:auto}.pkr{grid-template-columns:42px minmax(0,1fr) 3em}.pkr .stl{display:none}}
 @media(max-width:560px){.slots{grid-template-columns:minmax(0,1fr)}.g2,.mvi{grid-template-columns:minmax(0,1fr)}.st{grid-template-columns:3em minmax(0,1fr) 4em 3.4em 3em}.st .bse{display:none}.top .fld input{width:100%}.top .fld{flex:1 1 140px}.tabs a{padding:10px 12px}}
 @media(prefers-reduced-motion:no-preference){.slot{transition:transform .15s,border-color .15s}.slot:hover{transform:translateY(-2px)}}
+
+/* ---------- Onde encontrar e origem dos golpes ---------- */
+.mc:has(.mo){display:flex;align-items:center;gap:4px}.mc .mn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mc .mo{flex:none;margin-left:auto;font-size:11px;opacity:.85;font-weight:600}  /* o selo nunca é cortado; o nome do golpe encolhe */
+.mc .mo.no{color:var(--bad);opacity:1}
+.dxo details{margin:6px 0}.dxo summary{cursor:pointer;font-weight:600;color:var(--hi)}
 </style>
 </head>
 <body>
@@ -328,7 +334,7 @@ button{cursor:pointer}
 <section id="v-dex" class="band" hidden><div class="in">
  <h2>Pokédex</h2>
  <p class="note">Os 1025 Pokémon com os dados do próprio Cobblemon: onde nascem, raridade, nível, evoluções, habilidades e golpes por nível. Dados do Cobblemon 1.8.4 com os datapacks do Cobbleverse 1.8.1 (spawns de Hoenn, Johto e Sinnoh incluídos). Clique num Pokémon para ver tudo.</p>
- <div class="bar2"><input id="dq" type="search" placeholder="Buscar por nome ou número…" aria-label="Buscar na Pokédex"><select id="dt2" aria-label="Tipo"></select><select id="dg" aria-label="Geração"></select><select id="ds" aria-label="Ordenar"><option value="n">Número</option><option value="nm">Nome</option><option value="bst">Total de status</option><option value="5">Velocidade</option><option value="1">Ataque</option><option value="3">Atq. Especial</option><option value="0">PS</option></select><label class="ck"><input type="checkbox" id="di" checked> Só os disponíveis no Cobbleverse</label><label class="ck"><input type="checkbox" id="dsp"> Só com spawn natural</label></div>
+ <div class="bar2"><input id="dq" type="search" placeholder="Buscar por nome ou número…" aria-label="Buscar na Pokédex"><select id="dt2" aria-label="Tipo"></select><select id="dg" aria-label="Geração"></select><select id="ds" aria-label="Ordenar"><option value="n">Número</option><option value="nm">Nome</option><option value="bst">Total de status</option><option value="5">Velocidade</option><option value="1">Ataque</option><option value="3">Atq. Especial</option><option value="0">PS</option></select><select id="dbi" aria-label="Bioma" hidden><option value="">Qualquer bioma</option></select><label class="ck"><input type="checkbox" id="di" checked> Só os disponíveis no Cobbleverse</label><label class="ck"><input type="checkbox" id="dsp"> Só com spawn natural</label></div>
  <p class="mut" id="dcnt">Carregando a Pokédex…</p>
  <div class="dexg" id="dxl"></div>
 </div></section>
@@ -809,7 +815,7 @@ const copy=t=>{navigator.clipboard.writeText(t).then(()=>toast('Copiado!'),()=>{
 function bset(p){const s=mk(p);const n=NAT[s.na];return `<div class="bc"><div class="sh">${tok(p,'sm')}<div class="si"><span class="nm">${esc(p.n)}</span><span>${p.t.map(chip).join('')}</span><span>${SRCL[p.src||'c']}</span></div></div>
  <div class="stl">${SN.map((n,i)=>`<span>${n}<b>${p.s[i]}</b></span>`).join('')}</div>
  <dl><dt>Item</dt><dd class="ih" style="gap:5px">${ICON[s.it]?pix(s.it).replace('class="px"','class="px" style="width:20px;height:20px"'):''}${esc(s.it)}</dd><dt>Habilidade</dt><dd>${esc(s.ab)}</dd><dt>Natureza</dt><dd>${s.na} (${n[2]}) ${n[0]!==n[1]?'+'+SN[n[0]]+' −'+SN[n[1]]:''}</dd><dt>EVs</dt><dd>${s.ev.map((v,i)=>v?v+' '+SN[i]:'').filter(Boolean).join(' / ')}</dd>${s.iv.some(v=>v!==31)?`<dt>IVs</dt><dd>${s.iv.map((v,i)=>v!==31?v+' '+SN[i]:'').filter(Boolean).join(', ')}, 31 no resto</dd>`:''}<dt>Função</dt><dd>${esc(p.role||roles(s,p).join(', ')||'Misto')}</dd></dl>
- <div class="mvs">${s.mv.map(m=>{const o=M(m);return `<span class="mc" style="--c:${o&&o.c!=='T'?TC[mty(o,s.ab)]:'#8a8f9c'}">${esc(m)}</span>`}).join('')}</div>${s.mv.filter(Boolean).length<4?'<p class="note" style="margin:0">No Cobblemon ele só aprende '+s.mv.filter(Boolean).length+' golpe(s) desse tipo; não existe opção melhor para completar.</p>':''}
+ <div class="mvs">${s.mv.map(m=>{const o=M(m);return `<span class="mc" style="--c:${o&&o.c!=='T'?TC[mty(o,s.ab)]:'#8a8f9c'}"><span class="mn">${esc(m)}</span>${morig(p,m)}</span>`}).join('')}</div>${s.mv.filter(Boolean).length<4?'<p class="note" style="margin:0">No Cobblemon ele só aprende '+s.mv.filter(Boolean).length+' golpe(s) desse tipo; não existe opção melhor para completar.</p>':''}
  <div class="row"><button class="pri" data-use="${esc(p.n)}">Usar no time</button><button class="sb" data-cp="${esc(p.n)}">Copiar</button></div></div>`}
 let bShown=60;
 const SRCL={c:'<span class="bdg ok">Set do site</span>',f:'<span class="bdg ok">Smogon · Battle Factory</span>',r:'<span class="bdg ok">Showdown · Random Battle</span>',a:'<span class="bdg">Gerada pelo movepool</span>'};
@@ -907,13 +913,13 @@ const LBL={legendary:'Lendário',mythical:'Mítico',ultra_beast:'Ultra Besta',pa
 const dsp=d=>SRC('poke/dex/'+d.n+'.png');
 const num=n=>'#'+String(n).padStart(4,'0');
 function loadDex(){if(PD||PDL)return;PDL=1;const ok=j=>{PD=j;PD.forEach(d=>{PDI[d.id]=d;d.lv.forEach(([,,en,t,c,b])=>{const k=en.toLowerCase();if(t&&!MV[k])MV[k]={n:en,t,c,b}})});PD.forEach(d=>{if(d.b&&!BY[d.nm.toLowerCase()]){const b=d.b,mv=b.mv.slice(0,4);while(mv.length<4)mv.push('');DEX.push(reg({n:d.nm,t:d.t,s:d.s,a:d.a.map(a=>a.replace('*','')),dn:d.n,gen:1,src:b.src,role:b.role,iv:b.iv,set:{it:b.it,ab:b.ab,na:b.na,ev:b.ev,mv,te:b.te}}))}});renderBuilds(true);$('#dlM').innerHTML=Object.values(MV).map(m=>`<option value="${esc(m.n)}">`).join('');renderDex()};if(DEXEMB){ok(DEXEMB);return}fetch('dex.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(ok).catch(()=>{PDL=0;$('#dcnt').textContent='Não foi possível carregar a Pokédex. Recarregue a página.'})}
-function renderDex(){if(!PD)return;const q=$('#dq').value.trim().toLowerCase().replace(/^#0*/,''),t=$('#dt2').value,g=$('#dg').value,o=$('#ds').value,imp=$('#di').checked,spn=$('#dsp').checked;
- const l=PD.filter(d=>(!q||d.nm.toLowerCase().includes(q)||String(d.n)===q)&&(!t||d.t.includes(t))&&(!g||d.g===+g)&&(!imp||d.i)&&(!spn||d.sp.length));
+function renderDex(){if(!PD)return;const q=$('#dq').value.trim().toLowerCase().replace(/^#0*/,''),t=$('#dt2').value,g=$('#dg').value,o=$('#ds').value,imp=$('#di').checked,spn=$('#dsp').checked,bi=SPX&&$('#dbi')?$('#dbi').value:'';
+ const l=PD.filter(d=>(!q||d.nm.toLowerCase().includes(q)||String(d.n)===q)&&(!t||d.t.includes(t))&&(!g||d.g===+g)&&(!imp||d.i)&&(!spn||d.sp.length)&&(!bi||inBiome(d.id,bi)));
  if(o==='nm')l.sort((a,b)=>a.nm.localeCompare(b.nm));else if(o==='bst')l.sort((a,b)=>bst(b)-bst(a));else if(o!=='n')l.sort((a,b)=>b.s[+o]-a.s[+o]);else l.sort((a,b)=>a.n-b.n);
  $('#dcnt').textContent=`${l.length} Pokémon`;
  $('#dxl').innerHTML=l.map(d=>`<button class="dc${d.i?'':' ni'}" data-dx="${esc(d.id)}"><img src="${dsp(d)}" alt="" loading="lazy" width="96" height="96"><small>${num(d.n)}</small><b>${esc(d.nm)}</b><span>${d.t.map(chip).join('')}</span></button>`).join('')||'<p class="mut">Nenhum Pokémon com esse filtro.</p>'}
 function chainHtml(d,cur,dep){const node=`<button class="ev${d.id===cur?' on':''}" data-dx="${esc(d.id)}"><img src="${dsp(d)}" alt="" loading="lazy"><span>${esc(d.nm)}</span></button>`;const kids=dep>3?[]:d.ev.map(e=>PDI[e.to]&&e.to!==d.id?{e,d:PDI[e.to]}:null).filter(Boolean);if(!kids.length)return node;return `<div class="evr">${node}<div class="evk">${kids.map(k=>`<div class="evr2"><span class="evh">→ ${esc(k.e.how)}</span>${chainHtml(k.d,cur,dep+1)}</div>`).join('')}</div></div>`}
-function openDx(id){const d=PDI[id];if(!d)return;
+function openDx(id){const d=PDI[id];if(!d)return;DXCUR=id;
  let r=d,k=0;while(r.pr&&PDI[r.pr.f]&&k++<5)r=PDI[r.pr.f];
  const wk=T.map(a=>[a,d.t.reduce((x,t)=>x*(E[a][t]??1),1)]);
  const grp=(f,lab)=>{const z=wk.filter(([,m])=>f(m));return z.length?`<div class="wk"><b>${lab}</b>${z.map(([a])=>chip(a)).join('')}</div>`:''};
@@ -935,9 +941,10 @@ function openDx(id){const d=PDI[id];if(!d)return;
  </div><div>
   <h4>Evolução</h4>${chain}
   <h4>Onde encontrar no Cobbleverse</h4>
-  ${spn.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Raridade</th><th>Nível</th><th>Local</th><th>Biomas</th><th>Condições</th></tr></thead><tbody>${spn.map(s=>`<tr><td>${esc(s.b)}</td><td class="n">${esc(s.l)}</td><td>${esc(s.p)}</td><td>${s.bi.map(esc).join(', ')||'—'}</td><td>${s.x.map(esc).join(', ')||'—'}</td></tr>`).join('')}</tbody></table></div>`:`<p class="mut">${d.pr?'Não nasce na natureza: evolua '+esc(PDI[d.pr.f]?.nm||d.pr.f)+' ('+esc(d.pr.how)+').':d.i?'Sem spawn natural: obtido por evento, troca, item ou estrutura.':'Ainda não está no jogo.'}</p>`}
+  ${spawnHtml(d,spn)}
   <h4>Golpes por nível</h4>
   ${d.lv.length?`<div class="mvt"><table class="tbl"><thead><tr><th>Nv.</th><th>Golpe</th><th>Tipo</th></tr></thead><tbody>${d.lv.map(([l,pt,en])=>{const o=M(en);return `<tr><td class="n">${l?l:'Evol.'}</td><td>${esc(pt)}${pt!==en?` <span class="mut">${esc(en)}</span>`:''}</td><td>${o?chip(o.t)+' <span class="mut">'+(o.c==='P'?'Físico':o.c==='S'?'Especial':'Status')+'</span>':''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mut">Sem lista de golpes.</p>'}
+  ${otherMovesHtml(d)}
  </div></div>`;
  $('#dx').hidden=false;$('#dxB').scrollTop=0}
 /* ideal stat build: curated set when there is one, otherwise derived from the base-stat profile */
@@ -963,6 +970,27 @@ function idealHtml(d){const z=ideal(d),n=NAT[z.na]||[0,0,''];
 function addFromDex(d){let p=BY[d.nm.toLowerCase()];const z=ideal(d);if(!p){const mv=[...new Set(d.lv.filter(x=>M(x[2])&&M(x[2]).c!=='T').map(x=>M(x[2]).n))].slice(-4);while(mv.length<4)mv.push('');p=reg({n:d.nm,t:d.t,s:d.s,a:d.a.map(a=>a.replace('*','')),dn:d.n,mv});p.set.na=z.na;p.set.ev=[...z.ev]}let i=S.team.findIndex(s=>!P(s));if(i<0)i=S.sel;setSlot(i,p);S.team[i].iv=[...z.iv];commit();all();location.hash='montar';toast(`${d.nm} entrou no espaço ${i+1} com os stats ideais.${p.x?' Confira os golpes no editor.':''}`)}
 
 /* ---------- routing ---------- */
+/* ---------- Onde encontrar (spawns.json) e origem dos golpes (golpes.json) ---------- */
+let SPX=null,GOL=null,EXL=0,DXCUR=null;const GIDX={};
+const mkey=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+function loadExtra(){if(EXL)return;EXL=1;Promise.all(['spawns.json','golpes.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([s,g])=>{SPX=s;GOL=g;g.m.forEach((m,i)=>{GIDX[mkey(m[0])]=i});fillBiomes();renderDex();renderBuilds(true);if(!$('#dx').hidden&&DXCUR)openDx(DXCUR)}).catch(()=>{EXL=0})}
+// filtro "Bioma" da Pokédex: um grupo (🏷) ou um bioma específico; o bioma também conta quando faz parte de um grupo
+function fillBiomes(){const el=$('#dbi');if(!el||!SPX)return;const B=SPX.biomes,lab=b=>B[b][0]+(B[b][0].toLowerCase()!==B[b][1].toLowerCase()?' ('+B[b][1]+')':''),grp=k=>Object.keys(B).filter(b=>B[b][2]===k).sort((x,y)=>B[x][0].localeCompare(B[y][0],'pt'));
+ el.innerHTML='<option value="">Qualquer bioma</option>'+[['g','Grupos de biomas 🏷'],['b','Biomas'],['l','Locais especiais do Cobbleverse']].map(([k,n])=>`<optgroup label="${n}">${grp(k).map(b=>`<option value="${esc(b)}">${esc(lab(b))}</option>`).join('')}</optgroup>`).join('');el.hidden=false}
+const inBiome=(id,key)=>{const rows=SPX&&SPX.sp[id];if(!rows)return false;const hit=a=>a.some(b=>b===key||(b[0]==='#'&&key[0]!=='#'&&(SPX.tags[b]||[]).includes(key)));return rows.some(r=>hit(r[4])&&!hit(r[5]))};
+function spawnHtml(d,spn){const rows=SPX&&SPX.sp[d.id];if(!rows)return spn.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>Raridade</th><th>Nível</th><th>Local</th><th>Biomas</th><th>Condições</th></tr></thead><tbody>${spn.map(s=>`<tr><td>${esc(s.b)}</td><td class="n">${esc(s.l)}</td><td>${esc(s.p)}</td><td>${s.bi.map(esc).join(', ')||'—'}</td><td>${s.x.map(esc).join(', ')||'—'}</td></tr>`).join('')}</tbody></table></div>`:`<p class="mut">${d.pr?'Não nasce na natureza: evolua '+esc(PDI[d.pr.f]?.nm||d.pr.f)+' ('+esc(d.pr.how)+').':d.i?'Sem spawn natural: obtido por evento, troca, item ou estrutura.':'Ainda não está no jogo.'}</p>`;
+ const B=SPX.biomes,bn=b=>{const x=B[b]||[b,b];return `<span title="${esc(x[1])}">${b[0]==='#'?'🏷 ':''}${esc(x[0])}</span>`};
+ return `<div class="scroll"><table class="tbl stack"><thead><tr><th>Raridade</th><th>Nível</th><th>Local</th><th>Biomas</th><th>Condições</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}${r[3]!=null?`<br><span class="mut" title="Peso: chance relativa dentro da mesma raridade (maior = mais comum)">peso ${r[3]}</span>`:''}</td><td class="n">${esc(r[1]||'—')}</td><td>${esc(r[2]||'—')}</td><td>${r[4].map(bn).join(', ')||'—'}${r[5].length?`<br><span class="mut">não em: ${r[5].map(bn).join(', ')}</span>`:''}</td><td>${r[6].map(esc).join(', ')||'—'}${r[7].length?`<br><span class="mut">não: ${r[7].map(esc).join(', ')}</span>`:''}</td></tr>`).join('')}</tbody></table></div>
+ <p class="mut" style="font-size:12.5px">🏷 = grupo de biomas. Passe o mouse num bioma para ver o nome em inglês (o que aparece no jogo). Dentro da mesma raridade, peso maior aparece mais. <b>Manada</b>: o Pokémon aparece em grupo (Cobblemon 1.8); <b>Alfa</b>: o líder da manada, maior e mais forte.</p>`}
+// golpes de TM, ovo, tutor e outros (antes só aparecia a quantidade)
+const GSRC=[['t','TM'],['e','Ovo (breeding)'],['u','Tutor'],['o','Outros (antigos ou especiais)']];
+function otherMovesHtml(d){const e=GOL&&GOL.sp[d.id];if(!e)return'';const parts=GSRC.filter(([k])=>e[k]&&e[k].length);if(!parts.length)return'';
+ return `<h4>Golpes por TM, ovo e tutor</h4><div class="dxo">${parts.map(([k,n])=>`<details><summary>${n} <span class="mut">(${e[k].length})</span></summary><div class="mvt"><table class="tbl"><tbody>${e[k].map(i=>{const [en,pt,t]=GOL.m[i],o=M(en);return `<tr><td>${esc(pt)}${pt!==en?` <span class="mut">${esc(en)}</span>`:''}</td><td>${t?chip(t):''}${o?' <span class="mut">'+(o.c==='P'?'Físico':o.c==='S'?'Especial':'Status')+'</span>':''}</td></tr>`}).join('')}</tbody></table></div></details>`).join('')}</div>`}
+// de onde vem cada golpe da build: nível, TM, ovo, tutor ou especial; avisa quando o Pokémon não aprende
+const GSP=p=>{if(!GOL)return null;const c=[GOL.dex[String(p.dn||'')],mkey(p.n),mkey(String(p.n).replace(/^Mega\s+/,'').replace(/\s+[XY]$/,'')),mkey(String(p.n).split('-')[0])];for(const k of c)if(k&&GOL.sp[k])return GOL.sp[k];return null};
+function morigin(p,m){const e=m&&GSP(p);if(!e)return null;const i=GIDX[mkey(m)];if(i==null)return null;const lv=(e.l||[]).find(x=>x[1]===i);if(lv)return {k:'l',v:lv[0]};for(const k of ['t','e','u','o'])if((e[k]||[]).includes(i))return {k};return {k:'x'}}
+const MOL={t:['TM','Aprende com um TM.'],e:['Ovo','Golpe de ovo: precisa de breeding.'],u:['Tutor','Aprende com um tutor de golpes.'],o:['Especial','Golpe antigo (legacy) ou especial: depende de evento ou forma.']};
+const morig=(p,m)=>{const r=morigin(p,m);if(!r)return'';if(r.k==='l')return `<small class="mo" title="Aprende sozinho ao subir de nível.">Nv ${r.v||1}</small>`;if(MOL[r.k])return `<small class="mo" title="${MOL[r.k][1]}">${MOL[r.k][0]}</small>`;if(/-/.test(String(p.n)))return '<small class="mo" title="Golpe ligado à forma deste Pokémon (ex.: Rotom-Wash e Hydro Pump); não aparece na lista da forma base.">Forma</small>';return '<small class="mo no" title="Este golpe não está na lista do Pokémon no Cobblemon.">⚠ não aprende</small>'};
 const VIEWS=['montar','dex','builds','craft','itens','meta'];
 const lazyLoad=()=>{const h=location.hash;if(h==='#dex')loadDex();if(h==='#craft'||h==='#itens')loadRec()};
 addEventListener('hashchange',lazyLoad);
@@ -1025,7 +1053,7 @@ const ingJump=e=>{const b=e.target.closest('[data-ing]');if(!b)return;$('#rq').v
 $('#rl').addEventListener('click',ingJump);$('#il').addEventListener('click',ingJump);
 addEventListener('hashchange',()=>{if(location.hash==='#craft')renderRec()});
 $('#bo').addEventListener('input',()=>renderBuilds());$('#bmore').onclick=()=>{bShown+=60;renderBuilds(true)};
-renderSaved();renderBuilds();renderItems();renderMeta();all();route();lazyLoad();loadDex();
+renderSaved();renderBuilds();renderItems();renderMeta();all();route();lazyLoad();loadDex();loadExtra();$('#dbi').addEventListener('input',renderDex);
 }
 </script>
 </body>
