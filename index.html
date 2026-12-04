@@ -112,6 +112,9 @@ button{cursor:pointer}
 .bar i{display:block;height:100%;border-radius:4px}
 .evt{font-size:13px;color:var(--mut);margin-top:6px}
 .evc{display:flex;justify-content:center;margin:0 0 10px}
+.ivr{font-size:13.5px;line-height:1.45;margin:10px 0 0;padding:10px 12px;background:var(--pan2);border:1px solid var(--line);border-radius:10px}
+.ivr .ok{color:var(--ok);font-weight:600}
+.ivb{display:block;margin-top:8px;min-height:40px}
 .evc svg{width:100%;max-width:320px;height:auto;overflow:visible}
 .evc text{font-family:inherit}
 .empty-ed{text-align:center;padding:30px 10px}
@@ -626,7 +629,8 @@ const HALF={'Thick Fat':['fire','ice'],'Purifying Salt':['ghost'],Heatproof:['fi
 const dm=(p,ab,it,a)=>{let m=p.t.reduce((x,d)=>x*E[a][d],1);if(IMM[ab]?.includes(a))m=0;if(HALF[ab]?.includes(a))m*=.5;if(it==='Air Balloon'&&a==='ground')m=0;return m};
 const mty=(m,ab)=>{let t=m.t;if(t==='normal'){if(ab==='Pixilate')t='fairy';if(ab==='Aerilate')t='flying';if(ab==='Refrigerate')t='ice'}if(ab==='Liquid Voice'&&['Hyper Voice','Boomburst'].includes(m.n))t='water';return t};
 const tok=(p,c='')=>{const [a,b=a]=p.t;return `<span class="tok ${c}" style="--a:${TC[a]};--b:${TC[b]}" aria-hidden="true"><i>${esc(p.base.replace(/[^A-Za-z]/g,'').slice(0,2))}</i><img src="${SRC(p.dn?'poke/dex/'+p.dn+'.png':'poke/'+p.n.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png')}" alt="" loading="lazy">${p.mega?'<em>M</em>':''}</span>`};
-const mk=p=>({sp:p.n,ab:p.set.ab,it:p.set.it,na:p.set.na,ev:[...p.set.ev],iv:[...(p.iv||[31,31,31,31,31,31])],mv:[...p.set.mv],te:p.set.te,...(p.x?{def:{n:p.n,t:p.t,s:p.s,a:p.a,dn:p.dn,mv:p.set.mv,set:p.set,iv:p.iv,gen:p.gen,src:p.src,role:p.role}}:{})});
+function ivSp(mv){const iv=[31,31,31,31,31,31],ms=(mv||[]).map(M).filter(Boolean);if(!ms.some(m=>m.c==='P')&&ms.some(m=>m.c==='S'))iv[1]=0;return iv}
+const mk=p=>({sp:p.n,ab:p.set.ab,it:p.set.it,na:p.set.na,ev:[...p.set.ev],iv:[...(p.iv||ivSp(p.set.mv))],mv:[...p.set.mv],te:p.set.te,...(p.x?{def:{n:p.n,t:p.t,s:p.s,a:p.a,dn:p.dn,mv:p.set.mv,set:p.set,iv:p.iv,gen:p.gen,src:p.src,role:p.role}}:{})});
 
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let S={name:'',lvl:100,team:[null,null,null,null,null,null],sel:0};
@@ -716,9 +720,14 @@ function renderEd(){
  <div class="evc"><svg id="evg" viewBox="0 0 300 262" role="img" aria-label="Gráfico de EVs"></svg></div>
  <div class="st hd"><span>Stat</span><span class="bse">Base</span><span>EVs</span><span></span><span>IV</span><span style="text-align:right">Final</span></div>
  ${SN.map((nm,i)=>`<div class="st"><span class="${n[0]!==n[1]&&n[0]===i?'up':n[0]!==n[1]&&n[1]===i?'dn':''}">${nm}</span><span class="bse num">${p.s[i]}</span><span><input type="range" min="0" max="252" step="4" value="${s.ev[i]}" data-f="ev" data-i="${i}" id="evr${i}" aria-label="EVs de ${nm}"><span class="bar"><i id="sb${i}"></i></span></span><input type="number" min="0" max="252" step="4" value="${s.ev[i]}" data-f="ev" data-i="${i}" id="evn${i}" aria-label="EVs de ${nm} (número)"><input type="number" min="0" max="31" value="${s.iv[i]}" data-f="iv" data-i="${i}" id="iv${i}" aria-label="IV de ${nm}"><b id="sf${i}"></b></div>`).join('')}
- <p class="evt" id="evt"></p>`;
+ <p class="evt" id="evt"></p>
+ <p class="ivr" id="ivr"></p>`;
  updStats();
 }
+const ivRec=(p,s)=>p.iv?[...p.iv]:ivSp(s.mv);
+const ivTxt=iv=>iv.every(v=>v===31)?'31 em tudo':iv.map((v,i)=>v!==31?v+' '+SN[i]:'').filter(Boolean).join(', ')+', 31 no resto';
+const ivWhy=iv=>[iv[1]===0?'0 de Ataque porque ele só usa golpes especiais (sofre menos com Foul Play e confusão; com 31 funciona quase igual)':'',iv[5]===0?'0 de Velocidade porque é build de Trick Room, onde o mais lento ataca primeiro':''].filter(Boolean).join('; ');
+function updIv(s,p){const e=$('#ivr');if(!e)return;const r=ivRec(p,s),w=ivWhy(r),same=r.every((v,i)=>v===s.iv[i]);e.innerHTML=`<b>IVs recomendados:</b> ${ivTxt(r)}.${w?' '+w[0].toUpperCase()+w.slice(1)+'.':' Todos no máximo.'} ${same?'<span class="ok">Seus IVs estão iguais aos recomendados.</span>':'<button class="sb ivb" data-act="iv">Usar IVs recomendados</button>'}`}
 function drawEv(s){const g=$('#evg');if(!g)return;const n=NAT[s.na]||[0,0],cx=150,cy=131,R=88,f=v=>v.toFixed(1),pt=(i,r)=>{const a=-Math.PI/2+i*Math.PI/3;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]},poly=h=>SN.map((_,i)=>pt(i,h(i)).map(f).join(',')).join(' ');
  let h=[.25,.5,.75,1].map(k=>`<polygon points="${poly(()=>R*k)}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('')+SN.map((_,i)=>{const [x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}" stroke="var(--line)" stroke-width="1"/>`}).join('');
  h+=`<polygon points="${poly(i=>R*Math.max(.03,s.ev[i]/252))}" fill="color-mix(in srgb,var(--hi) 26%,transparent)" stroke="var(--hi)" stroke-width="2.5" stroke-linejoin="round"/>`+SN.map((_,i)=>{const [x,y]=pt(i,R*Math.max(.03,s.ev[i]/252));return s.ev[i]?`<circle cx="${f(x)}" cy="${f(y)}" r="3.5" fill="var(--hi)"/>`:''}).join('');
@@ -727,7 +736,7 @@ function drawEv(s){const g=$('#evg');if(!g)return;const n=NAT[s.na]||[0,0],cx=15
 function updStats(){
  const s=S.team[S.sel],p=P(s);if(!p||!$('#evt'))return;
  SN.forEach((_,i)=>{const v=stat(p,s,i),ref=(i?500:714)*S.lvl/100,b=p.s[i];$('#sf'+i).textContent=v;const bar=$('#sb'+i);bar.style.width=Math.min(100,v/ref*100)+'%';bar.style.background=b<60?'#dc2626':b<90?'#f59e0b':b<110?'#22c55e':'#14b8a6'});
- drawEv(s);
+ drawEv(s);updIv(s,p);
  const t=s.ev.reduce((a,b)=>a+b,0);$('#evt').textContent=`EVs usados: ${t}/510 · restam ${510-t}. No Cobblemon os EVs vêm de batalhas e vitaminas; a natureza muda com Mints.`;
 }
 function renderAna(){
@@ -835,7 +844,7 @@ const copy=t=>{navigator.clipboard.writeText(t).then(()=>toast('Copiado!'),()=>{
 /* ---------- builds view ---------- */
 function bset(p){const s=mk(p);const n=NAT[s.na];return `<div class="bc"><div class="sh">${tok(p,'sm')}<div class="si"><span class="nm">${esc(p.n)}</span><span>${p.t.map(chip).join('')}</span><span>${SRCL[p.src||'c']}</span></div></div>
  <div class="stl">${SN.map((n,i)=>`<span>${n}<b>${p.s[i]}</b></span>`).join('')}</div>
- <dl><dt>Item</dt><dd class="ih" style="gap:5px">${ICON[s.it]?pix(s.it).replace('class="px"','class="px" style="width:20px;height:20px"'):''}${esc(s.it)}</dd><dt>Habilidade</dt><dd>${esc(s.ab)}${abInfo(s.ab)}</dd><dt>Natureza</dt><dd>${s.na} (${n[2]}) ${n[0]!==n[1]?'+'+SN[n[0]]+' −'+SN[n[1]]:''}</dd><dt>EVs</dt><dd>${s.ev.map((v,i)=>v?v+' '+SN[i]:'').filter(Boolean).join(' / ')}</dd>${s.iv.some(v=>v!==31)?`<dt>IVs</dt><dd>${s.iv.map((v,i)=>v!==31?v+' '+SN[i]:'').filter(Boolean).join(', ')}, 31 no resto</dd>`:''}<dt>Função</dt><dd>${esc(p.role||roles(s,p).join(', ')||'Misto')}</dd></dl>
+ <dl><dt>Item</dt><dd class="ih" style="gap:5px">${ICON[s.it]?pix(s.it).replace('class="px"','class="px" style="width:20px;height:20px"'):''}${esc(s.it)}</dd><dt>Habilidade</dt><dd>${esc(s.ab)}${abInfo(s.ab)}</dd><dt>Natureza</dt><dd>${s.na} (${n[2]}) ${n[0]!==n[1]?'+'+SN[n[0]]+' −'+SN[n[1]]:''}</dd><dt>EVs</dt><dd>${s.ev.map((v,i)=>v?v+' '+SN[i]:'').filter(Boolean).join(' / ')}</dd><dt>IVs</dt><dd>${ivTxt(s.iv)}${ivWhy(s.iv)?`<small class="abd">${esc(ivWhy(s.iv))}.</small>`:''}</dd><dt>Função</dt><dd>${esc(p.role||roles(s,p).join(', ')||'Misto')}</dd></dl>
  <div class="mvs">${s.mv.map(m=>{const o=M(m);return `<span class="mc" style="--c:${o&&o.c!=='T'?TC[mty(o,s.ab)]:'#8a8f9c'}">${esc(m)}</span>`}).join('')}</div>${s.mv.filter(Boolean).length<4?'<p class="note" style="margin:0">No Cobblemon ele só aprende '+s.mv.filter(Boolean).length+' golpe(s) desse tipo; não existe opção melhor para completar.</p>':''}
  <div class="row"><button class="pri" data-use="${esc(p.n)}">Usar no time</button><button class="sb" data-cp="${esc(p.n)}">Copiar</button></div></div>`}
 let bShown=60;
@@ -998,7 +1007,7 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
 /* ---------- events ---------- */
 $('#slots').addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){e.stopPropagation();S.team[+rm.dataset.rm]=null;commit();all();return}const sl=e.target.closest('[data-slot]');if(!sl)return;S.sel=+sl.dataset.slot;renderSlots();renderEd();if(!P(S.team[S.sel]))openPk(S.sel);else if(innerWidth<1000)$('#ed').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('#slots').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.slot[data-slot]')){e.preventDefault();e.target.click()}});
-$('#ed').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='pick')openPk(S.sel);if(a==='rec'){const p=P(S.team[S.sel]);if(p){S.team[S.sel]=mk(p);commit();all();toast('Build recomendada aplicada.')}}});
+$('#ed').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='pick')openPk(S.sel);if(a==='iv'){const s=S.team[S.sel],p=P(s);if(p){s.iv=ivRec(p,s);commit();renderEd();renderSlots();toast('IVs recomendados aplicados.')}}if(a==='rec'){const p=P(S.team[S.sel]);if(p){S.team[S.sel]=mk(p);commit();all();toast('Build recomendada aplicada.')}}});
 $('#ed').addEventListener('input',e=>{const el=e.target,f=el.dataset.f,s=S.team[S.sel];if(!f||!s)return;const i=+el.dataset.i;
  if(f==='mv'){s.mv[i]=el.value.trim();$('#mi'+i).innerHTML=minfo(s.mv[i],s.ab)}
  else if(f==='ev'){let v=Math.max(0,Math.min(252,Math.round((+el.value||0)/4)*4));const other=s.ev.reduce((a,b,k)=>k===i?a:a+b,0);v=Math.min(v,510-other);s.ev[i]=v;$('#evr'+i).value=v;if(el.id!=='evn'+i||String(v)!==el.value)$('#evn'+i).value=v;updStats()}
