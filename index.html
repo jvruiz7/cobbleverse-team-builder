@@ -344,7 +344,7 @@ button{cursor:pointer}
 <section id="v-builds" class="band" hidden><div class="in">
  <h2>Builds prontas</h2>
  <p class="note">Uma build para cada Pokémon do Cobbleverse: item, habilidade, natureza, EVs, IVs e golpes. A origem aparece no selo de cada build: sets do site, sets da Smogon usados no Battle Factory do Showdown, movepools curados do Random Battle do Showdown ou, para quem não tem set curado (pré-evoluções, sobretudo), uma build montada pelo perfil de status. Em todos os casos só entram golpes que o Pokémon aprende no Cobblemon 1.8.4. Clique em “Usar no time” para jogar no espaço selecionado e ajustar no editor.</p>
- <div class="bar2"><input id="bq" type="search" placeholder="Buscar Pokémon, golpe ou item…" aria-label="Buscar builds"><select id="bt" aria-label="Filtrar por tipo"></select><select id="br" aria-label="Filtrar por função"><option value="">Todas as funções</option><option>Atacante físico</option><option>Atacante especial</option><option>Setup</option><option>Suporte</option><option>Muralha</option><option>Pivô</option></select><select id="bm" aria-label="Megas"><option value="">Com e sem Mega</option><option value="0">Sem Megas</option><option value="1">Só Megas</option></select><select id="bo" aria-label="Origem da build"><option value="">Todas as builds</option><option value="c">Sets do site (testados)</option><option value="f">Smogon · Battle Factory</option><option value="r">Showdown · Random Battle</option><option value="a">Geradas pelo movepool</option></select></div>
+ <div class="bar2"><select id="bf" aria-label="Formato de batalha"><option value="1">Individual (1x1)</option><option value="2">Dupla (2x2)</option></select><input id="bq" type="search" placeholder="Buscar Pokémon, golpe ou item…" aria-label="Buscar builds"><select id="bt" aria-label="Filtrar por tipo"></select><select id="br" aria-label="Filtrar por função"><option value="">Todas as funções</option><option>Atacante físico</option><option>Atacante especial</option><option>Setup</option><option>Suporte</option><option>Muralha</option><option>Pivô</option></select><select id="bm" aria-label="Megas"><option value="">Com e sem Mega</option><option value="0">Sem Megas</option><option value="1">Só Megas</option></select><select id="bo" aria-label="Origem da build"><option value="">Todas as builds</option><option value="c">Sets do site (testados)</option><option value="f">Smogon · Battle Factory</option><option value="r">Showdown · Random Battle</option><option value="a">Geradas pelo movepool</option><option value="d">Showdown · Random Doubles (2x2)</option><option value="x">Adaptadas para dupla (2x2)</option></select></div>
  <p class="mut" id="bcnt"></p>
  <div class="cards" id="bl"></div>
  <p style="text-align:center;margin-top:16px"><button class="sb" id="bmore" hidden>Mostrar mais</button></p>
@@ -707,7 +707,7 @@ function renderEd(){
  if(!p){ed.innerHTML=`<div class="empty-ed"><h3>Espaço ${S.sel+1} vazio</h3><p>Escolha um Pokémon. A build recomendada vem preenchida e você ajusta o que quiser.</p><button class="pri" data-act="pick">Escolher Pokémon</button></div>`;return}
  const ab=p.a.includes(s.ab)?p.a:p.a.concat(s.ab);
  const n=NAT[s.na]||[0,0];
- ed.innerHTML=`<div class="eh">${tok(p,'lg')}<div class="si"><span class="nm">${esc(p.n)}</span><span>${p.t.map(chip).join('')}</span><span class="meta">Total base ${bst(p)} · ${roles(s,p).join(', ')||'Misto'}</span></div><div class="ebt"><button class="sb" data-act="pick">Trocar</button><button class="sb" data-act="rec">Build recomendada</button></div></div>
+ ed.innerHTML=`<div class="eh">${tok(p,'lg')}<div class="si"><span class="nm">${esc(p.n)}</span><span>${p.t.map(chip).join('')}</span><span class="meta">Total base ${bst(p)} · ${roles(s,p).join(', ')||'Misto'}</span></div><div class="ebt"><button class="sb" data-act="pick">Trocar</button><button class="sb" data-act="rec">Build recomendada (1x1)</button>${D2&&D2[p.n]?'<button class="sb" data-act="rec2">Build de dupla (2x2)</button>':''}</div></div>
  <div class="g2">
   <label>Habilidade<select id="fab" data-f="ab">${ab.map(a=>`<option title="${esc(abTip(a))}"${a===s.ab?' selected':''}>${esc(a)}</option>`).join('')}</select><span id="abi">${abInfo(s.ab)}</span></label>
   <label>Item<input id="fit" data-f="it" list="dlI" value="${esc(s.it)}" placeholder="Sem item"></label>
@@ -724,7 +724,7 @@ function renderEd(){
  <p class="ivr" id="ivr"></p>`;
  updStats();
 }
-const ivRec=(p,s)=>p.iv?[...p.iv]:ivSp(s.mv);
+const ivRec=(p,s)=>{const d=D2&&D2[p.n],eq=a=>a&&a.join('|')===s.mv.join('|');if(d&&eq(d.mv))return [...d.iv];if(p.iv&&eq(p.set.mv))return [...p.iv];const iv=p.iv?[...p.iv]:ivSp(s.mv);if(!p.iv)return iv;const t=ivSp(s.mv);iv[1]=t[1];return iv};
 const ivTxt=iv=>iv.every(v=>v===31)?'31 em tudo':iv.map((v,i)=>v!==31?v+' '+SN[i]:'').filter(Boolean).join(', ')+', 31 no resto';
 const ivWhy=iv=>[iv[1]===0?'0 de Ataque porque ele só usa golpes especiais (sofre menos com Foul Play e confusão; com 31 funciona quase igual)':'',iv[5]===0?'0 de Velocidade porque é build de Trick Room, onde o mais lento ataca primeiro':''].filter(Boolean).join('; ');
 function updIv(s,p){const e=$('#ivr');if(!e)return;const r=ivRec(p,s),w=ivWhy(r),same=r.every((v,i)=>v===s.iv[i]);e.innerHTML=`<b>IVs recomendados:</b> ${ivTxt(r)}.${w?' '+w[0].toUpperCase()+w.slice(1)+'.':' Todos no máximo.'} ${same?'<span class="ok">Seus IVs estão iguais aos recomendados.</span>':'<button class="sb ivb" data-act="iv">Usar IVs recomendados</button>'}`}
@@ -819,7 +819,7 @@ function renderPk(){
  $('#pkt').innerHTML=`<button aria-pressed="${!pf.t}" data-pt="" style="background:var(--pan)">Todos</button>`+T.map(t=>`<button aria-pressed="${pf.t===t}" data-pt="${t}" style="background:${TC[t]};color:${lite(TC[t])?'#15161a':'#fff'}">${TN[t]}</button>`).join('');
 }
 function openPk(i){pkTarget=i;$('#pk').hidden=false;renderPk();$('#pkq').focus()}
-function setSlot(i,p){const megaElse=p.mega&&S.team.some((s,k)=>k!==i&&P(s)&&P(s).mega);S.team[i]=mk(p);S.sel=i;commit();all();if(megaElse)toast('Atenção: só uma Mega pode megaevoluir por batalha.')}
+function setSlot(i,p,two){const megaElse=p.mega&&S.team.some((s,k)=>k!==i&&P(s)&&P(s).mega);S.team[i]=two?mk2(p):mk(p);S.sel=i;commit();all();if(megaElse)toast('Atenção: só uma Mega pode megaevoluir por batalha.')}
 
 /* ---------- showdown ---------- */
 const cap=t=>t[0].toUpperCase()+t.slice(1);
@@ -848,10 +848,13 @@ function bset(p){const s=mk(p);const n=NAT[s.na];return `<div class="bc"><div cl
  <div class="mvs">${s.mv.map(m=>{const o=M(m);return `<span class="mc" style="--c:${o&&o.c!=='T'?TC[mty(o,s.ab)]:'#8a8f9c'}">${esc(m)}</span>`}).join('')}</div>${s.mv.filter(Boolean).length<4?'<p class="note" style="margin:0">No Cobblemon ele só aprende '+s.mv.filter(Boolean).length+' golpe(s) desse tipo; não existe opção melhor para completar.</p>':''}
  <div class="row"><button class="pri" data-use="${esc(p.n)}">Usar no time</button><button class="sb" data-cp="${esc(p.n)}">Copiar</button></div></div>`}
 let bShown=60;
-const SRCL={c:'<span class="bdg ok">Set do site</span>',f:'<span class="bdg ok">Smogon · Battle Factory</span>',r:'<span class="bdg ok">Showdown · Random Battle</span>',a:'<span class="bdg">Gerada pelo movepool</span>'};
+let D2=null;
+const dbl=p=>{const d=D2&&D2[p.n];return d?{...p,set:{it:d.it,ab:d.ab,na:d.na,ev:[...d.ev],mv:[...d.mv],te:d.te},iv:[...d.iv],role:d.role,src:d.src}:null};
+const mk2=p=>{const s=mk(p),d=D2&&D2[p.n];return d?{...s,ab:d.ab,it:d.it,na:d.na,ev:[...d.ev],iv:[...d.iv],mv:[...d.mv],te:d.te}:s};
+const SRCL={d:'<span class="bdg ok">Showdown · Random Doubles</span>',x:'<span class="bdg">Adaptada para dupla</span>',c:'<span class="bdg ok">Set do site</span>',f:'<span class="bdg ok">Smogon · Battle Factory</span>',r:'<span class="bdg ok">Showdown · Random Battle</span>',a:'<span class="bdg">Gerada pelo movepool</span>'};
 function renderBuilds(keep){if(!keep)bShown=60;const q=$('#bq').value.toLowerCase(),t=$('#bt').value,r=$('#br').value,m=$('#bm').value,o=$('#bo').value;
- const l=DEX.filter(p=>(!q||(p.n+' '+p.set.mv.join(' ')+' '+p.set.it+' '+p.set.ab).toLowerCase().includes(q))&&(!t||p.t.includes(t))&&(!r||roles(mk(p),p).includes(r)||(p.role||'').includes(r.split(' ')[0]))&&(m===''||String(+p.mega)===m)&&(!o||(p.src||'c')===o));
- $('#bcnt').textContent=`${l.length} builds${PD?'':' · carregando as builds dos outros Pokémon…'}`;$('#bl').innerHTML=l.slice(0,bShown).map(bset).join('')||'<p class="mut">Nenhuma build com esse filtro.</p>';
+ const two=$('#bf').value==='2',l=(two?DEX.map(dbl).filter(Boolean):DEX).filter(p=>(!q||(p.n+' '+p.set.mv.join(' ')+' '+p.set.it+' '+p.set.ab).toLowerCase().includes(q))&&(!t||p.t.includes(t))&&(!r||roles(mk(p),p).includes(r)||(p.role||'').includes(r.split(' ')[0]))&&(m===''||String(+p.mega)===m)&&(!o||(p.src||'c')===o));
+ $('#bcnt').textContent=two?`${l.length} builds de dupla (2x2)${D2&&PD?'':' · carregando…'}. Em dupla contam Protect, golpes que acertam os dois rivais (Heat Wave, Rock Slide, Earthquake…) e suporte como Fake Out, Tailwind e Trick Room.`:`${l.length} builds${PD?'':' · carregando as builds dos outros Pokémon…'}`;$('#bl').innerHTML=l.slice(0,bShown).map(bset).join('')||'<p class="mut">Nenhuma build com esse filtro.</p>';
  const rest=l.length-bShown;$('#bmore').hidden=rest<=0;$('#bmore').textContent=`Mostrar mais (${rest} restantes)`}
 
 /* ---------- items view ---------- */
@@ -1007,7 +1010,7 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
 /* ---------- events ---------- */
 $('#slots').addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){e.stopPropagation();S.team[+rm.dataset.rm]=null;commit();all();return}const sl=e.target.closest('[data-slot]');if(!sl)return;S.sel=+sl.dataset.slot;renderSlots();renderEd();if(!P(S.team[S.sel]))openPk(S.sel);else if(innerWidth<1000)$('#ed').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 $('#slots').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.slot[data-slot]')){e.preventDefault();e.target.click()}});
-$('#ed').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='pick')openPk(S.sel);if(a==='iv'){const s=S.team[S.sel],p=P(s);if(p){s.iv=ivRec(p,s);commit();renderEd();renderSlots();toast('IVs recomendados aplicados.')}}if(a==='rec'){const p=P(S.team[S.sel]);if(p){S.team[S.sel]=mk(p);commit();all();toast('Build recomendada aplicada.')}}});
+$('#ed').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='pick')openPk(S.sel);if(a==='iv'){const s=S.team[S.sel],p=P(s);if(p){s.iv=ivRec(p,s);commit();renderEd();renderSlots();toast('IVs recomendados aplicados.')}}if(a==='rec'){const p=P(S.team[S.sel]);if(p){S.team[S.sel]=mk(p);commit();all();toast('Build recomendada aplicada.')}}if(a==='rec2'){const p=P(S.team[S.sel]);if(p&&D2&&D2[p.n]){S.team[S.sel]=mk2(p);commit();all();toast('Build de dupla aplicada.')}}});
 $('#ed').addEventListener('input',e=>{const el=e.target,f=el.dataset.f,s=S.team[S.sel];if(!f||!s)return;const i=+el.dataset.i;
  if(f==='mv'){s.mv[i]=el.value.trim();$('#mi'+i).innerHTML=minfo(s.mv[i],s.ab)}
  else if(f==='ev'){let v=Math.max(0,Math.min(252,Math.round((+el.value||0)/4)*4));const other=s.ev.reduce((a,b,k)=>k===i?a:a+b,0);v=Math.min(v,510-other);s.ev[i]=v;$('#evr'+i).value=v;if(el.id!=='evn'+i||String(v)!==el.value)$('#evn'+i).value=v;updStats()}
@@ -1038,8 +1041,9 @@ $('#bNew').onclick=()=>{S.name='Novo time';S.team=[null,null,null,null,null,null
 $('#bExp').onclick=()=>{const t=exportSD(S.team);modal('Exportar time','Formato Pokémon Showdown. Cole no simulador para testar ou guarde para remontar no Cobblemon.',t||'O time está vazio.',{ro:1,list:[['Copiar',()=>copy($('#mdTx').value)],['Fechar',closeOv]]})};
 $('#bImp').onclick=()=>modal('Importar time','Cole um time no formato Showdown. Pokémon fora da lista do site são ignorados.','',{list:[['Importar',()=>{const r=parseSD($('#mdTx').value);if(!r.out.length){toast(r.bad.length?'Nenhum Pokémon reconhecido: '+r.bad.join(', '):'Cole um time primeiro.');return}S.team=[0,1,2,3,4,5].map(i=>r.out[i]||null);S.sel=0;commit();all();closeOv();toast(`${Math.min(6,r.out.length)} importado(s)${r.bad.length?'. Ignorados: '+r.bad.join(', '):''}.`)}],['Cancelar',closeOv]]});
 $('#bt').innerHTML='<option value="">Todos os tipos</option>'+T.map(t=>`<option value="${t}">${TN[t]}</option>`).join('');
-['#bq','#bt','#br','#bm'].forEach(s=>$(s).addEventListener('input',()=>renderBuilds()));
-$('#bl').addEventListener('click',e=>{const u=e.target.closest('[data-use]'),c=e.target.closest('[data-cp]');if(u){const p=BY[u.dataset.use.toLowerCase()];let i=S.team.findIndex(s=>!P(s));if(i<0)i=S.sel;setSlot(i,p);location.hash='montar';toast(p.n+' adicionado ao espaço '+(i+1)+'.')}if(c){const t=exportSD([mk(BY[c.dataset.cp.toLowerCase()])]);navigator.clipboard.writeText(t).then(()=>toast('Build copiada no formato Showdown.'),()=>modal('Copiar build','Selecione e copie.',t,{ro:1,list:[['Fechar',closeOv]]}))}});
+$('#bf').value=LS.get('cvtb-fmt','1')==='2'?'2':'1';$('#bf').addEventListener('change',()=>LS.set('cvtb-fmt',$('#bf').value));
+['#bf','#bq','#bt','#br','#bm'].forEach(s=>$(s).addEventListener('input',()=>renderBuilds()));
+$('#bl').addEventListener('click',e=>{const u=e.target.closest('[data-use]'),c=e.target.closest('[data-cp]');if(u){const p=BY[u.dataset.use.toLowerCase()];let i=S.team.findIndex(s=>!P(s));if(i<0)i=S.sel;setSlot(i,p,$('#bf').value==='2');location.hash='montar';toast(p.n+' adicionado ao espaço '+(i+1)+'.')}if(c){const t=exportSD([($('#bf').value==='2'?mk2:mk)(BY[c.dataset.cp.toLowerCase()])]);navigator.clipboard.writeText(t).then(()=>toast('Build copiada no formato Showdown.'),()=>modal('Copiar build','Selecione e copie.',t,{ro:1,list:[['Fechar',closeOv]]}))}});
 $('#ic').innerHTML+=Object.keys(ICOL).map(c=>`<option>${c}</option>`).join('');
 ['#iq','#ic'].forEach(s=>$(s).addEventListener('input',renderItems));
 $('#tiers').addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(!b)return;$('#bq').value=b.dataset.bd;$('#bt').value='';$('#br').value='';$('#bm').value='';location.hash='builds';renderBuilds()});
@@ -1064,6 +1068,7 @@ $('#rl').addEventListener('click',ingJump);$('#il').addEventListener('click',ing
 addEventListener('hashchange',()=>{if(location.hash==='#craft')renderRec()});
 $('#bo').addEventListener('input',()=>renderBuilds());$('#bmore').onclick=()=>{bShown+=60;renderBuilds(true)};
 renderSaved();renderBuilds();renderItems();renderMeta();all();route();lazyLoad();loadDex();
+fetch('doubles.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;D2=j;if($('#bf').value==='2')renderBuilds(true);const a=document.activeElement;if(!a||!$('#ed').contains(a))renderEd()}).catch(()=>{});
 fetch('moves-pt.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;MVD=j;const s=S.team[S.sel];if(s)[0,1,2,3].forEach(k=>{const e=$('#mi'+k);if(e)e.innerHTML=minfo(s.mv[k],s.ab)});renderSlots()}).catch(()=>{});
 (async()=>{try{const c=window.claude;if(!c||typeof c.use!=='function')return;const [db,u]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;const col=db.collection('data/users/'+id);const [a,b]=await Promise.all([col.doc('cur').get(),col.doc('saved').get()]);CDB=col;
  const rd=s=>{try{return s.exists?JSON.parse(s.data().v):null}catch(e){return null}},ca=rd(a),sb=rd(b),lc=LS.get('cvtb-cur',null),same=x=>x&&JSON.stringify({...x,t:0,sel:0})===JSON.stringify({...curObj(),t:0,sel:0});
