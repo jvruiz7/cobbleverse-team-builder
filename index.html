@@ -270,6 +270,30 @@ button{cursor:pointer}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.thead{grid-template-columns:minmax(0,1fr)}.dial{grid-row:auto}.pkr{grid-template-columns:42px minmax(0,1fr) 3em}.pkr .stl{display:none}}
 @media(max-width:560px){.slots{grid-template-columns:minmax(0,1fr)}.g2,.mvi{grid-template-columns:minmax(0,1fr)}.st{grid-template-columns:3em minmax(0,1fr) 4em 3.4em 3em}.st .bse{display:none}.top .fld input{width:100%}.top .fld{flex:1 1 140px}.tabs a{padding:10px 12px}}
 @media(prefers-reduced-motion:no-preference){.slot{transition:transform .15s,border-color .15s}.slot:hover{transform:translateY(-2px)}}
+
+/* ---------- Jornada ---------- */
+.jtabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.jtabs small{opacity:.75;margin-left:4px}
+.jprog{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.jbar{flex:1;min-width:160px;height:10px;background:var(--pan);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.jbar i{display:block;height:100%;background:var(--ok)}
+.jline{display:grid;gap:12px}
+.jstep{display:flex;gap:12px;background:var(--pan2);border:1.5px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:12px 14px}
+.jstep.done{opacity:.6}
+.jstep.next{border-color:var(--hi);border-left-color:var(--c)}
+.jck{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;color:var(--mut);cursor:pointer}
+.jck input{width:22px;height:22px;accent-color:var(--ok);cursor:pointer}
+.jbd{flex:1;min-width:0}
+.jbd h3{margin:0 0 2px;font-size:18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.jbd h4{margin:14px 0 6px}
+.jnx{color:var(--hi)}
+.jty{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--c);padding:1px 8px;border-radius:5px;text-shadow:0 1px 1px #0006}
+.jsteps{margin:6px 0;padding-left:20px}.jsteps li{margin:10px 0}
+.jteam{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.jmon{display:flex;gap:8px;background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:8px}
+.jmon img{width:56px;height:56px;image-rendering:pixelated;flex:none}
+.jmv{margin-top:4px}
+#jl summary{cursor:pointer;font-weight:600;color:var(--hi);margin:6px 0}
 </style>
 </head>
 <body>
@@ -298,6 +322,7 @@ button{cursor:pointer}
    <a href="#builds" data-v="builds">Builds</a>
    <a href="#craft" data-v="craft">Crafts</a>
    <a href="#itens" data-v="itens">Held items</a>
+   <a href="#jornada" data-v="jornada">Jornada</a>
    <a href="#meta" data-v="meta">Meta</a>
   </nav>
  </div>
@@ -358,6 +383,12 @@ button{cursor:pointer}
  <p class="mut" id="rcnt">Carregando receitas…</p>
  <div class="cards" id="rl"></div>
  <p style="text-align:center;margin-top:16px"><button class="sb" id="rmore" hidden>Mostrar mais</button></p>
+</div></section>
+
+<section id="v-jornada" class="band" hidden><div class="in">
+ <h2>Jornada: ginásios, Elite 4 e campeão</h2>
+ <p class="note">Ginásios, Elite 4 e campeão de Kanto, Johto, Hoenn e Sinnoh do Cobbleverse, na ordem da jornada. Para cada ginásio: como conseguir o mapa (item-chave com a receita e a troca com o cartógrafo), o level cap e o time do líder (escondido como spoiler). Marque o que você já venceu: o progresso fica salvo neste navegador.</p>
+ <div id="jl"><p class="mut">Carregando a jornada…</p></div>
 </div></section>
 
 <section id="v-meta" class="band" hidden><div class="in">
@@ -897,7 +928,7 @@ function rbody(r){
  const left=craft?`<div class="grid3" role="img" aria-label="Grade: ${esc(r.g.map(c=>c?c.n:'vazio').join(', '))}">${g.map(rcell).join('')}</div>`:`<div class="rrow">${r.g.map(c=>`<span class="slot1"${c?` title="${esc(c.n)}" data-ing="${esc(c.n)}"`:''}>${c?rimg(c.x):''}</span>`).join('')}</div>`;
  const tally={};r.g.forEach(c=>{if(c){const k=c.n;tally[k]=tally[k]||{c,q:0};tally[k].q++}});
  return `<div class="craft">${left}<span class="stn"><span class="arrow">→</span>${craft?'':esc(r.t)}</span><span class="out" title="${esc(r.on)}">${rimg(r.ox)}${r.c>1?`<b>${r.c}</b>`:''}</span></div><ul class="ingl">${Object.values(tally).map(({c,q})=>`<li data-ing="${esc(c.n)}" style="cursor:pointer">${c.x?rimg(c.x).replace('class="rx"','class="rx" style="width:22px;height:22px"'):''}<span>${esc(c.n)}</span><b>×${q}</b></li>`).join('')}</ul>`}
-function loadRec(){if(RQ||RQL)return;RQL=1;const ok=j=>{RQ=j;RCI={};RQ.forEach(r=>{if(!RCI[r.o])RCI[r.o]=r});const ks=[...new Set(RQ.map(r=>r.k))].sort(),ms=[...new Set(RQ.map(r=>r.m))].sort();$('#rk').innerHTML='<option value="">Todas as categorias</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');$('#rm').innerHTML='<option value="">Todas as origens</option>'+ms.map(k=>`<option>${esc(k)}</option>`).join('');renderRec();renderItems()};if(RECEMB){ok(RECEMB);return}fetch('recipes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(ok).catch(()=>{RQL=0;$('#rcnt').textContent='Não foi possível carregar as receitas. Recarregue a página.'})}
+function loadRec(){if(RQ||RQL)return;RQL=1;const ok=j=>{RQ=j;RCI={};RQ.forEach(r=>{if(!RCI[r.o])RCI[r.o]=r});const ks=[...new Set(RQ.map(r=>r.k))].sort(),ms=[...new Set(RQ.map(r=>r.m))].sort();$('#rk').innerHTML='<option value="">Todas as categorias</option>'+ks.map(k=>`<option>${esc(k)}</option>`).join('');$('#rm').innerHTML='<option value="">Todas as origens</option>'+ms.map(k=>`<option>${esc(k)}</option>`).join('');renderRec();renderItems();renderJourney()};if(RECEMB){ok(RECEMB);return}fetch('recipes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(ok).catch(()=>{RQL=0;$('#rcnt').textContent='Não foi possível carregar as receitas. Recarregue a página.'})}
 function renderRec(keep){if(!RQ)return;if(!keep)rShown=48;const q=$('#rq').value.trim().toLowerCase(),k=$('#rk').value,m=$('#rm').value;
  const l=RQ.filter(r=>(!k||r.k===k)&&(!m||r.m===m)&&(!q||(r.on+' '+(r.mv||'')+' '+r.o+' '+r.g.map(c=>c?c.n:'').join(' ')).toLowerCase().includes(q)));
  $('#rcnt').textContent=`${l.length} receita${l.length===1?'':'s'}`;
@@ -980,8 +1011,49 @@ function idealHtml(d){const z=ideal(d),n=NAT[z.na]||[0,0,''];
 function addFromDex(d){let p=BY[d.nm.toLowerCase()];const z=ideal(d);if(!p){const mv=[...new Set(d.lv.filter(x=>M(x[2])&&M(x[2]).c!=='T').map(x=>M(x[2]).n))].slice(-4);while(mv.length<4)mv.push('');p=reg({n:d.nm,t:d.t,s:d.s,a:d.a.map(a=>a.replace('*','')),dn:d.n,mv});p.set.na=z.na;p.set.ev=[...z.ev]}let i=S.team.findIndex(s=>!P(s));if(i<0)i=S.sel;setSlot(i,p);S.team[i].iv=[...z.iv];commit();all();location.hash='montar';toast(`${d.nm} entrou no espaço ${i+1} com os stats ideais.${p.x?' Confira os golpes no editor.':''}`)}
 
 /* ---------- routing ---------- */
-const VIEWS=['montar','dex','builds','craft','itens','meta'];
-const lazyLoad=()=>{const h=location.hash;if(h==='#dex')loadDex();if(h==='#craft'||h==='#itens')loadRec()};
+/* ---------- Jornada: ginásios, Elite 4 e campeão (dados em journey.json) ---------- */
+let JO=null,JOL=0,jReg=LS.get('jornada.r','kanto'),jProg=LS.get('jornada.p',{}),jShow=LS.get('jornada.s',{});const jOpen=new Set();
+// atacante -> {2: super efetivo, 5: pouco efetivo, 0: sem efeito}
+const JCH={normal:{5:['rock','steel'],0:['ghost']},fire:{2:['grass','ice','bug','steel'],5:['fire','water','rock','dragon']},water:{2:['fire','ground','rock'],5:['water','grass','dragon']},electric:{2:['water','flying'],5:['electric','grass','dragon'],0:['ground']},grass:{2:['water','ground','rock'],5:['fire','grass','poison','flying','bug','dragon','steel']},ice:{2:['grass','ground','flying','dragon'],5:['fire','water','ice','steel']},fighting:{2:['normal','ice','rock','dark','steel'],5:['poison','flying','psychic','bug','fairy'],0:['ghost']},poison:{2:['grass','fairy'],5:['poison','ground','rock','ghost'],0:['steel']},ground:{2:['fire','electric','poison','rock','steel'],5:['grass','bug'],0:['flying']},flying:{2:['grass','fighting','bug'],5:['electric','rock','steel']},psychic:{2:['fighting','poison'],5:['psychic','steel'],0:['dark']},bug:{2:['grass','psychic','dark'],5:['fire','fighting','poison','flying','ghost','steel','fairy']},rock:{2:['fire','ice','flying','bug'],5:['fighting','ground','steel']},ghost:{2:['psychic','ghost'],5:['dark'],0:['normal']},dragon:{2:['dragon'],5:['steel'],0:['fairy']},dark:{2:['psychic','ghost'],5:['fighting','dark','fairy']},steel:{2:['ice','rock','fairy'],5:['fire','water','electric','steel']},fairy:{2:['fighting','dragon','dark'],5:['fire','poison','steel']}};
+const jmult=(a,ts)=>ts.reduce((m,t)=>{const c=JCH[a];return m*(c[0]&&c[0].includes(t)?0:c[2]&&c[2].includes(t)?2:c[5]&&c[5].includes(t)?.5:1)},1);
+const JKIND={gym:'Ginásio',elite:'Elite 4',champion:'Campeão',team:'Equipe vilã'};
+function loadJourney(){if(JO||JOL)return;JOL=1;fetch('journey.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{JO=j;renderJourney()}).catch(()=>{JOL=0;$('#jl').innerHTML='<p class="mut">Não foi possível carregar a jornada. Recarregue a página.</p>'})}
+const jty=t=>t?`<span class="jty" style="--c:${TC[t]}">${esc(TN[t]||t)}</span>`:'';
+// receita real do item (recipes.json): clique num ingrediente para ver onde mais ele é usado
+const jrec=id=>{const r=RCI&&RCI[id];return r?rbody(r):`<p class="ing">${RCI?'Receita não encontrada nas receitas do pack.':'Carregando a receita…'}</p>`};
+function jcounters(s){const mem=s.team;if(!mem.length)return'';const sc=Object.keys(JCH).map(a=>{let g=0,b=0;mem.forEach(p=>{const m=jmult(a,p.t);if(m>=2)g++;else if(m<1)b++});return{a,g,b}}).filter(x=>x.g).sort((x,y)=>(y.g-y.b)-(x.g-x.b)||y.g-x.g).slice(0,4);
+ return `<p class="ing"><b>Golpes que ajudam:</b> ${sc.map(x=>`${jty(x.a)} <span class="mut">${x.g}/${mem.length}${x.b?' · '+x.b+' resistem':''}</span>`).join(' ')}</p><p class="ing">Quantos do time levam dano dobrado desse tipo (pelo tipo de cada Pokémon, não pelos golpes que ele usa).</p>`}
+function jteam(s){return `<div class="jteam">${s.team.map(p=>`<div class="jmon"><img src="${SRC('poke/dex/'+p.dex+'.png')}" alt="" loading="lazy"><div><b>${esc(p.nm)}</b> <span class="mut">nv ${p.lv}</span><div>${p.t.map(jty).join(' ')}</div><div class="jmv">${p.mv.map(([pt,en,t])=>`<span class="bdg" title="${esc(en)}" style="border-left:3px solid ${TC[t]||'var(--line)'}">${esc(pt)}</span>`).join('')}</div>${p.it?`<div class="ing">Item: <b>${esc(p.it)}</b></div>`:''}${p.ab?`<div class="ing">Habilidade: ${esc(p.ab)}</div>`:''}</div></div>`).join('')}</div>`}
+function jhow(r,s){const m=s.map;if(!m)return'';
+ return `<h4>Como achar o ginásio</h4>${m.first?`<p class="ing">Este é o <b>primeiro ginásio</b> da região: existe um mapa pronto dele (“${esc(r.firstMap||'')}”). Confira no jogo se ele já vem no seu kit inicial.</p>`:''}<ol class="jsteps">
+ <li><b>Faça o item-chave: ${esc(m.keyName)}</b>${jrec(m.key)}</li>
+ <li><b>Faça um mapa vazio</b> (receita normal do Minecraft: 8 papéis em volta de 1 bússola).</li>
+ <li><b>Troque com o cartógrafo${r.tableName?' (o villager da '+esc(r.tableName)+')':''}:</b> 1 ${esc(m.keyName)} + 1 mapa vazio = mapa “${esc(m.name)}”.</li>
+ <li>Abra o mapa e siga a marca até o ginásio${m.radius?` (o mapa procura num raio de até ${m.radius} chunks, cerca de ${m.radius*16} blocos)`:''}.</li></ol>`}
+function jcard(r,s,i,next){const k=r.id+':'+s.slug,done=!!jProg[k],show=!!jShow[k];
+ return `<article class="jstep${done?' done':''}${next?' next':''}" style="--c:${TC[s.type]||'var(--line)'}"><label class="jck"><input type="checkbox" data-jk="${esc(k)}"${done?' checked':''} aria-label="Já venci ${esc(s.leader)}"><span>${i}</span></label><div class="jbd">
+ <h3>${esc(s.leader)} ${jty(s.type)}</h3>
+ <p class="ing">${esc(JKIND[s.kind]||'')}${s.badge?' · '+esc(s.badge):''} · time até nível ${s.maxLv}${s.cap?` · <b title="Enquanto este for o seu próximo desafio, seus Pokémon não ganham XP acima do nível ${s.cap} (nível do Pokémon mais forte dele + ${JO.cap.relative}).">level cap ${s.cap}</b>`:''}${next?' · <b class="jnx">PRÓXIMO PASSO</b>':''}</p>
+ <details data-jo="${esc(k)}"${next||jOpen.has(k)?' open':''}><summary>Ver detalhes</summary>${jhow(r,s)}
+ ${show?`<h4>Time</h4>${jteam(s)}${jcounters(s)}<p><button class="tb gh" data-js="${esc(k)}">Esconder o time</button></p>`:`<p class="ing"><b>Spoiler:</b> quer ver contra quais Pokémon vai lutar? <button class="tb gh" data-js="${esc(k)}">Mostrar o time</button></p>`}</details></div></article>`}
+function renderJourney(){if(!JO)return;const r=JO.regions.find(x=>x.id===jReg)||JO.regions[0];jReg=r.id;
+ const main=r.steps.filter(s=>s.track==='main'),side=r.steps.filter(s=>s.track!=='main'),key=s=>r.id+':'+s.slug;
+ const done=main.filter(s=>jProg[key(s)]).length,nx=main.find(s=>!jProg[key(s)]);
+ $('#jl').innerHTML=`<div class="jtabs">${JO.regions.map(x=>{const m=x.steps.filter(s=>s.track==='main');return `<button class="tb${x.id===r.id?'':' gh'}" data-jr="${x.id}">${esc(x.name)} <small>${m.filter(s=>jProg[x.id+':'+s.slug]).length}/${m.length}</small></button>`}).join('')}</div>
+ ${r.optional?`<p class="note">${esc(r.name)} vem de um pacote opcional do Cobbleverse. Se o seu servidor não usa essa região, pode ignorar.</p>`:''}
+ <p class="note"><b>Level cap:</b> seus Pokémon não ganham XP acima do cap. Enquanto um treinador for o seu próximo desafio, o cap é o nível do Pokémon mais forte dele + ${JO.cap.relative} (regra do RCT mod, em <code>rctmod-server.toml</code>). Ex.: o time do Brock vai até o nível 20, então o cap começa em 25; o da Misty vai até 25, cap 30. O seu servidor pode usar outros valores.</p>
+ <div class="jprog"><div class="jbar"><i style="width:${main.length?Math.round(done/main.length*100):0}%"></i></div><span>${done} de ${main.length} concluídos${nx?'':' 🏆'}</span><button class="tb gh" id="jreset">Limpar ${esc(r.name)}</button></div>
+ ${r.table?`<details data-jo="${r.id}:mesa"${jOpen.has(r.id+':mesa')?' open':''}><summary>Mesa de cartografia de ${esc(r.name)} (o cartógrafo que troca os mapas)</summary>${jrec(r.table)}</details>`:''}
+ <div class="jline">${main.map((s,i)=>jcard(r,s,i+1,nx&&s.slug===nx.slug)).join('')}</div>
+ ${side.length?`<h3 style="margin-top:24px">Missão paralela</h3><div class="jline">${side.map((s,i)=>jcard(r,s,i+1,false)).join('')}</div>`:''}
+ <p class="ing" style="margin-top:18px">Dados: ${esc(JO.source)}. Ordem e times lidos dos advancements do Cobbleverse e dos treinadores do RCT mod.</p>`}
+$('#jl').addEventListener('click',e=>{const b=e.target.closest('[data-jr]');if(b){jReg=b.dataset.jr;LS.set('jornada.r',jReg);renderJourney();return}
+ const t=e.target.closest('[data-js]');if(t){const k=t.dataset.js;if(jShow[k])delete jShow[k];else jShow[k]=1;jOpen.add(k);LS.set('jornada.s',jShow);const y=scrollY;renderJourney();scrollTo(0,y);return}
+ if(e.target.id==='jreset'){const r=JO.regions.find(x=>x.id===jReg);if(confirm('Limpar o progresso de '+r.name+'?')){Object.keys(jProg).filter(k=>k.startsWith(r.id+':')).forEach(k=>delete jProg[k]);LS.set('jornada.p',jProg);renderJourney()}}});
+$('#jl').addEventListener('change',e=>{const c=e.target.closest('[data-jk]');if(!c)return;if(c.checked)jProg[c.dataset.jk]=1;else delete jProg[c.dataset.jk];LS.set('jornada.p',jProg);const y=scrollY;renderJourney();scrollTo(0,y)});
+$('#jl').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset||!d.dataset.jo)return;if(d.open)jOpen.add(d.dataset.jo);else jOpen.delete(d.dataset.jo)},true);
+const VIEWS=['montar','dex','builds','craft','itens','jornada','meta'];
+const lazyLoad=()=>{const h=location.hash;if(h==='#dex')loadDex();if(h==='#craft'||h==='#itens')loadRec();if(h==='#jornada'){loadRec();loadJourney()}};
 addEventListener('hashchange',lazyLoad);
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'montar';VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('#ctl').style.display=v==='montar'?'':'none';$('#dial').parentElement.style.display=v==='montar'?'':'none'}
 
@@ -1041,7 +1113,7 @@ $('#dxB').addEventListener('click',e=>{const b=e.target.closest('[data-dx]');if(
 ['#rq','#rk','#rm'].forEach(s=>$(s).addEventListener('input',()=>renderRec()));
 $('#rmore').onclick=()=>{rShown+=48;renderRec(true)};
 const ingJump=e=>{const b=e.target.closest('[data-ing]');if(!b)return;$('#rq').value=b.dataset.ing.replace(/ \(qualquer\)$/,'');$('#rk').value='';$('#rm').value='';if(location.hash!=='#craft')location.hash='craft';else renderRec();window.scrollTo({top:$('#v-craft').offsetTop-10})};
-$('#rl').addEventListener('click',ingJump);$('#il').addEventListener('click',ingJump);
+$('#rl').addEventListener('click',ingJump);$('#il').addEventListener('click',ingJump);$('#jl').addEventListener('click',ingJump);
 addEventListener('hashchange',()=>{if(location.hash==='#craft')renderRec()});
 $('#bo').addEventListener('input',()=>renderBuilds());$('#bmore').onclick=()=>{bShown+=60;renderBuilds(true)};
 renderSaved();renderBuilds();renderItems();renderMeta();all();route();lazyLoad();loadDex();
