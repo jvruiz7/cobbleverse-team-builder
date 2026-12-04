@@ -111,6 +111,9 @@ button{cursor:pointer}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:2px}
 .bar i{display:block;height:100%;border-radius:4px}
 .evt{font-size:13px;color:var(--mut);margin-top:6px}
+.evc{display:flex;justify-content:center;margin:0 0 10px}
+.evc svg{width:100%;max-width:320px;height:auto;overflow:visible}
+.evc text{font-family:inherit}
 .empty-ed{text-align:center;padding:30px 10px}
 .empty-ed p{color:var(--mut)}
 /* analysis */
@@ -710,14 +713,21 @@ function renderEd(){
  <h3>Golpes</h3>
  <div class="mvi">${[0,1,2,3].map(i=>`<label>Golpe ${i+1}<input id="fmv${i}" data-f="mv" data-i="${i}" list="dlM" value="${esc(s.mv[i]||'')}"><small id="mi${i}">${minfo(s.mv[i],s.ab)}</small></label>`).join('')}</div>
  <h3>Atributos no nível ${S.lvl}</h3>
+ <div class="evc"><svg id="evg" viewBox="0 0 300 262" role="img" aria-label="Gráfico de EVs"></svg></div>
  <div class="st hd"><span>Stat</span><span class="bse">Base</span><span>EVs</span><span></span><span>IV</span><span style="text-align:right">Final</span></div>
  ${SN.map((nm,i)=>`<div class="st"><span class="${n[0]!==n[1]&&n[0]===i?'up':n[0]!==n[1]&&n[1]===i?'dn':''}">${nm}</span><span class="bse num">${p.s[i]}</span><span><input type="range" min="0" max="252" step="4" value="${s.ev[i]}" data-f="ev" data-i="${i}" id="evr${i}" aria-label="EVs de ${nm}"><span class="bar"><i id="sb${i}"></i></span></span><input type="number" min="0" max="252" step="4" value="${s.ev[i]}" data-f="ev" data-i="${i}" id="evn${i}" aria-label="EVs de ${nm} (número)"><input type="number" min="0" max="31" value="${s.iv[i]}" data-f="iv" data-i="${i}" id="iv${i}" aria-label="IV de ${nm}"><b id="sf${i}"></b></div>`).join('')}
  <p class="evt" id="evt"></p>`;
  updStats();
 }
+function drawEv(s){const g=$('#evg');if(!g)return;const n=NAT[s.na]||[0,0],cx=150,cy=131,R=88,f=v=>v.toFixed(1),pt=(i,r)=>{const a=-Math.PI/2+i*Math.PI/3;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]},poly=h=>SN.map((_,i)=>pt(i,h(i)).map(f).join(',')).join(' ');
+ let h=[.25,.5,.75,1].map(k=>`<polygon points="${poly(()=>R*k)}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('')+SN.map((_,i)=>{const [x,y]=pt(i,R);return `<line x1="${cx}" y1="${cy}" x2="${f(x)}" y2="${f(y)}" stroke="var(--line)" stroke-width="1"/>`}).join('');
+ h+=`<polygon points="${poly(i=>R*Math.max(.03,s.ev[i]/252))}" fill="color-mix(in srgb,var(--hi) 26%,transparent)" stroke="var(--hi)" stroke-width="2.5" stroke-linejoin="round"/>`+SN.map((_,i)=>{const [x,y]=pt(i,R*Math.max(.03,s.ev[i]/252));return s.ev[i]?`<circle cx="${f(x)}" cy="${f(y)}" r="3.5" fill="var(--hi)"/>`:''}).join('');
+ h+=SN.map((nm,i)=>{const [x,y]=pt(i,R+(i%3===0?20:28)),up=n[0]!==n[1]&&n[0]===i,dn=n[0]!==n[1]&&n[1]===i;return `<g class="${up?'up':dn?'dn':''}"><text x="${f(x)}" y="${f(y-3)}" text-anchor="middle" font-size="13" font-weight="600" fill="${up||dn?'currentColor':'var(--ink)'}">${nm}${up?' +':dn?' −':''}</text><text x="${f(x)}" y="${f(y+12)}" text-anchor="middle" font-size="12" fill="var(--mut)">${s.ev[i]}</text></g>`}).join('');
+ g.innerHTML=h}
 function updStats(){
  const s=S.team[S.sel],p=P(s);if(!p||!$('#evt'))return;
  SN.forEach((_,i)=>{const v=stat(p,s,i),ref=(i?500:714)*S.lvl/100,b=p.s[i];$('#sf'+i).textContent=v;const bar=$('#sb'+i);bar.style.width=Math.min(100,v/ref*100)+'%';bar.style.background=b<60?'#dc2626':b<90?'#f59e0b':b<110?'#22c55e':'#14b8a6'});
+ drawEv(s);
  const t=s.ev.reduce((a,b)=>a+b,0);$('#evt').textContent=`EVs usados: ${t}/510 · restam ${510-t}. No Cobblemon os EVs vêm de batalhas e vitaminas; a natureza muda com Mints.`;
 }
 function renderAna(){
