@@ -683,7 +683,7 @@ const mtxt=m=>m===null?'':m===0?'0':m<=.125?'⅛':m<=.25?'¼':m<1?'½':m>=4?'4×
 function card(s,i){
  const p=P(s);
  if(!p)return `<button class="slot empty${i===S.sel?' on':''}" data-slot="${i}"><span class="plus">+</span><span>Adicionar Pokémon</span><small>Espaço ${i+1}</small></button>`;
- const mv=s.mv.map(m=>{const o=M(m);if(!m)return '<span class="mc">—</span>';return `<span class="mc" style="--c:${o&&o.c!=='T'?TC[mty(o,s.ab)]:o?'#8a8f9c':'#bbb'}">${esc(m)}</span>`}).join('');
+ const mv=s.mv.map(m=>{const o=M(m);if(!m)return '<span class="mc">—</span>';return `<span class="mc" style="--c:${o&&o.c!=='T'?TC[mty(o,s.ab)]:o?'#8a8f9c':'#bbb'}" title="${esc(mvT(m))}">${esc(m)}</span>`}).join('');
  return `<div class="slot${i===S.sel?' on':''}" data-slot="${i}" tabindex="0" role="button" aria-label="Editar ${esc(p.n)}"><div class="sh">${tok(p)}<div class="si"><span class="nm">${esc(p.n)}</span><span>${p.t.map(chip).join('')}</span><span class="meta">${esc(s.it||'Sem item')} · ${esc(s.ab)}</span></div><button class="x" data-rm="${i}" aria-label="Remover ${esc(p.n)}">×</button></div><div class="mvs">${mv}</div></div>`;
 }
 function renderSlots(){$('#slots').innerHTML=S.team.map(card).join('');$('#cnt').textContent=S.team.filter(P).length+'/6'}
@@ -692,7 +692,9 @@ const ABX={};Object.entries(ABD).forEach(([e,[p,d]])=>{ABX[e.toLowerCase()]=ABX[
 const abK=n=>String(n||'').replace('*','').trim(),abO=n=>ABX[abK(n).toLowerCase()];
 const abTip=n=>{const o=abO(n);return o?o[2]:''};
 const abInfo=n=>{if(!abK(n))return '';const o=abO(n);if(!o)return '<small class="abd">Sem descrição para esta habilidade.</small>';return `<small class="abd">${abK(n).toLowerCase()===o[1].toLowerCase()?'':'<b>'+esc(o[1])+':</b> '}${esc(o[2])}</small>`};
-const minfo=(n,ab)=>{const o=M(n);if(!n)return '';if(!o)return 'Golpe fora da lista: só aparece na exportação.';return `${chip(o.c==='T'?o.t:mty(o,ab))} ${o.c==='P'?'Físico':o.c==='S'?'Especial':'Status'}${o.b?' · poder '+o.b:''}`};
+let MVD=null;const mvD=n=>MVD&&MVD[String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'')];const mvT=n=>{const d=mvD(n);return d?d[0]+': '+d[1]:''};
+const mvDesc=n=>{const d=mvD(n);return d?`<span class="abd"><b>${esc(d[0])}:</b> ${esc(d[1])}</span>`:''};
+const minfo=(n,ab)=>{const o=M(n);if(!n)return '';if(!o)return 'Golpe fora da lista: só aparece na exportação.'+mvDesc(n);return `${chip(o.c==='T'?o.t:mty(o,ab))} ${o.c==='P'?'Físico':o.c==='S'?'Especial':'Status'}${o.b?' · poder '+o.b:''}${mvDesc(n)}`};
 function renderEd(){
  const s=S.team[S.sel],p=P(s),ed=$('#ed');
  if(!p){ed.innerHTML=`<div class="empty-ed"><h3>Espaço ${S.sel+1} vazio</h3><p>Escolha um Pokémon. A build recomendada vem preenchida e você ajusta o que quiser.</p><button class="pri" data-act="pick">Escolher Pokémon</button></div>`;return}
@@ -1043,6 +1045,7 @@ $('#rl').addEventListener('click',ingJump);$('#il').addEventListener('click',ing
 addEventListener('hashchange',()=>{if(location.hash==='#craft')renderRec()});
 $('#bo').addEventListener('input',()=>renderBuilds());$('#bmore').onclick=()=>{bShown+=60;renderBuilds(true)};
 renderSaved();renderBuilds();renderItems();renderMeta();all();route();lazyLoad();loadDex();
+fetch('moves-pt.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;MVD=j;const s=S.team[S.sel];if(s)[0,1,2,3].forEach(k=>{const e=$('#mi'+k);if(e)e.innerHTML=minfo(s.mv[k],s.ab)});renderSlots()}).catch(()=>{});
 (async()=>{try{const c=window.claude;if(!c||typeof c.use!=='function')return;const [db,u]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;const col=db.collection('data/users/'+id);const [a,b]=await Promise.all([col.doc('cur').get(),col.doc('saved').get()]);CDB=col;
  const rd=s=>{try{return s.exists?JSON.parse(s.data().v):null}catch(e){return null}},ca=rd(a),sb=rd(b),lc=LS.get('cvtb-cur',null),same=x=>x&&JSON.stringify({...x,t:0,sel:0})===JSON.stringify({...curObj(),t:0,sel:0});
  if(ca&&Array.isArray(ca.team)&&!same(ca)&&(!lc||!lc.t||(ca.t||0)>lc.t)){load(ca);if(ca.sel>=0&&ca.sel<6)S.sel=ca.sel;H=[snap()];hi=0;LS.set('cvtb-cur',ca);all();updUndo()}else if(!same(ca))dbPut('cur',curObj());
